@@ -6,7 +6,13 @@ Run from the repository root (Python 3.12, standard library only)::
 
 Every number the paper prints comes from ``results/analysis/test/*.csv``: the tables as ``.tex``
 fragments, and the numbers quoted in the prose as macros in ``numbers.tex``. Nothing is typed by
-hand. Each fragment opens with a comment naming its source files, their SHA-256 and the analysis
+hand.
+
+Section 7 has two optional sources that arrive after the test analysis: the non-request
+false-positive rates (``nonrequest_rates.csv``, from ``src.analysis.nonrequest_rates``) and the
+error audit's text-free counts (``results/error_audit/summary.json``, from ``error-audit report``).
+Until each exists, ``audit.tex`` and ``auditnumbers.tex`` carry red ``\todo`` placeholders, so the
+paper still builds; once it exists, it is checked like every other source. Each fragment opens with a comment naming its source files, their SHA-256 and the analysis
 config hash, and ``provenance.tex`` lists the same for the paper's appendix (AC-12).
 
 **Fail closed.** A missing column, a missing row, an unknown system name, a non-finite number or
@@ -21,6 +27,7 @@ import argparse
 import csv
 import hashlib
 import io
+import json
 import math
 import re
 import sys
@@ -33,7 +40,8 @@ from src.analysis.report import _ID_PATTERN as DIALOGUE_ID_PATTERN
 from src.analysis.report import write_atomic
 
 MAX_TABLE_BYTES = 8 << 20
-COMMAND = "python -m src.analysis.paper_tables --tables results/analysis/test --out paper/generated"
+COMMAND = ("python -m src.analysis.paper_tables --tables results/analysis/test --audit results/error_audit "
+           "--out paper/generated")
 _CONFIG = re.compile(r"\(config ([0-9a-f]{12})\)")
 
 SYSTEMS = {
@@ -63,6 +71,10 @@ class Source:
     sha256: str
     config: str | None
     rows: tuple[dict[str, str], ...]
+    directory: str | None = None  # None: the --tables directory
+
+    def shown(self, tables_dir: str) -> str:
+        return f"{self.directory or tables_dir}/{self.name}"
 
     def find(self, **key: str) -> dict[str, str]:
         hits = [row for row in self.rows if all(row.get(k) == v for k, v in key.items())]
@@ -403,6 +415,136 @@ def _camel(condition: str) -> str:
     return "".join(part.capitalize() for part in condition.split("_"))
 
 
+# ------------------------------------------------------------------------------------- section 7
+
+NONREQUEST = "nonrequest_rates"
+NONREQUEST_REQUIRED = ("system", "line", "condition", "runs", "n_nonrequests", "false_positive_rate",
+                       "fp_rate_min", "fp_rate_max", "unsupported_rate")
+AUDIT_SUMMARY = "summary.json"
+AUDIT_DIRECTORY = "results/error_audit"
+AUDIT_LEVELS = ("L0", "L1", "L2", "L3")
+AUDIT_CODES = (  # error_audit.ERROR_CODES, in its order (a test keeps the two in step)
+    ("literal_reading", "Literal reading"), ("wrong_intent_or_slot", "Wrong intent or slot"),
+    ("missed_cue", "Missed cue"), ("unsupported_addition", "Unsupported addition"),
+    ("source_mismatch", "Source mismatch"), ("malformed_response", "Malformed response"),
+    ("routing_failure", "Routing failure"))
+AUDIT_DESIGN = {"system": "hybrid", "condition": "full", "endpoint": "request_interpretation"}  # Section 7's claim
+PENDING_AUDIT = r"\todo{error audit not yet coded}"
+PENDING_RATES = r"\todo{FP rate}"
+FP_MACROS = (  # (macro, system, line, condition): the rates Section 7 quotes
+    ("FpHybridNone", "hybrid", "matched", "none"), ("FpHybridFull", "hybrid", "matched", "full"),
+    ("FpHybridMismatched", "hybrid", "matched", "mismatched"),
+    ("FpQwenNone", "qwen2.5-7b-instruct", "test_time", "none"),
+    ("FpQwenFull", "qwen2.5-7b-instruct", "test_time", "full"),
+    ("FpQwenMismatched", "qwen2.5-7b-instruct", "test_time", "mismatched"))
+
+
+@dataclass(frozen=True)
+class AuditSummary:
+    source: Source
+    per_level: int
+    counts: Mapping[str, Mapping[str, int]]
+    strata: Mapping[str, Mapping[str, int]]
+    flagged: int
+    n: int
+
+
+def _int(value: object, label: str) -> int:
+    if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+        raise AnalysisError("not_a_number", f"{label} is not a whole number")
+    return value
+
+
+def load_audit(path: Path) -> AuditSummary:
+    """``error-audit report``'s summary.json, checked against the design Section 7 describes."""
+    data = read_bounded(path, MAX_TABLE_BYTES)
+    try:
+        summary = json.loads(data.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        raise AnalysisError("invalid_json", f"{path.name} is not UTF-8 JSON") from None
+    if not isinstance(summary, dict) or not all(isinstance(summary.get(k), (dict, list)) for k in ("design", "strata", "counts")):
+        raise AnalysisError("audit_malformed", f"{path.name} is not an error-audit summary")
+    design = summary["design"]
+    if any(design.get(k) != v for k, v in AUDIT_DESIGN.items()) or tuple(design.get("levels") or ()) != AUDIT_LEVELS:
+        raise AnalysisError("audit_design", f"{path.name} was not drawn under the design Section 7 describes")
+    strata = {}
+    for stratum in summary["strata"]:
+        level = stratum.get("level") if isinstance(stratum, dict) else None
+        if level not in AUDIT_LEVELS or level in strata:
+            raise AnalysisError("audit_malformed", f"{path.name}: unexpected or repeated stratum")
+        strata[level] = {k: _int(stratum.get(k), f"{level} {k}") for k in ("errors", "quota", "drawn", "shortfall")}
+        if strata[level]["quota"] != design.get("per_level") or strata[level]["drawn"] > strata[level]["errors"]                 or strata[level]["shortfall"] != strata[level]["quota"] - strata[level]["drawn"]:
+            raise AnalysisError("audit_counts", f"{path.name}: the {level} draw disagrees with its quota")
+    codes = [code for code, _ in AUDIT_CODES]
+    if tuple(strata) != AUDIT_LEVELS or tuple(summary["counts"]) != AUDIT_LEVELS:
+        raise AnalysisError("audit_malformed", f"{path.name}: levels must be {list(AUDIT_LEVELS)}")
+    counts = {}
+    for level, row in summary["counts"].items():
+        if not isinstance(row, dict) or list(row) != codes:
+            raise AnalysisError("audit_codes", f"{path.name}: {level} must count exactly {codes}")
+        counts[level] = {code: _int(row[code], f"{level} {code}") for code in codes}
+        if sum(counts[level].values()) != strata[level]["drawn"]:
+            raise AnalysisError("audit_counts", f"{path.name}: {level} codes do not add up to the drawn errors")
+    n = _int(summary.get("n"), "n")
+    flagged = _int(summary.get("gold_questionable"), "gold_questionable")
+    if n != sum(s["drawn"] for s in strata.values()) or flagged > n:
+        raise AnalysisError("audit_counts", f"{path.name}: n or the flag count disagrees with the strata")
+    source = Source(name=path.name, sha256=hashlib.sha256(data).hexdigest(), config=None, rows=(),
+                    directory=AUDIT_DIRECTORY)
+    return AuditSummary(source, _int(design.get("per_level"), "per_level"), counts, strata, flagged, n)
+
+
+def audit_table(summary: AuditSummary | None) -> Fragment:
+    """Codes (rows) by rule level (columns), with the draw and its shortfall underneath."""
+    if summary is None:
+        return Fragment("audit", (), PENDING_AUDIT + "\n")
+    lines = []
+    for code, label in AUDIT_CODES:
+        row = [summary.counts[level][code] for level in AUDIT_LEVELS]
+        lines.append(" & ".join((label, *map(str, row), str(sum(row)))) + " \\\\")
+    lines.append("\\midrule")
+    drawn = [summary.strata[level]["drawn"] for level in AUDIT_LEVELS]
+    lines.append(" & ".join(("Coded (of quota)", *(f"{d}/{summary.per_level}" for d in drawn), str(sum(drawn))))
+                 + " \\\\")
+    errors = [summary.strata[level]["errors"] for level in AUDIT_LEVELS]
+    lines.append(" & ".join(("Errors in the level", *(_count(str(e)) for e in errors), _count(str(sum(errors)))))
+                 + " \\\\")
+    return Fragment("audit", (summary.source,), tabular("lrrrrr", ("Code", *AUDIT_LEVELS, "Total"), lines))
+
+
+def audit_numbers(summary: AuditSummary | None, rates: Source | None) -> Fragment:
+    """Section 7's prose numbers; red placeholders for a source that does not exist yet."""
+    values: list[tuple[str, str]] = []
+    if summary is None:
+        values += [(name, PENDING_AUDIT) for name in ("AuditN", "AuditShortfall", "AuditFlagged", "AuditTopCode",
+                                                      "AuditTopCount")]
+        values += [(f"AuditCode{_camel(code)}", PENDING_AUDIT) for code, _ in AUDIT_CODES]
+    else:
+        totals = {code: sum(summary.counts[level][code] for level in AUDIT_LEVELS) for code, _ in AUDIT_CODES}
+        top = max(totals.values())
+        leaders = [label.lower() for code, label in AUDIT_CODES if totals[code] == top]
+        values += [("AuditN", str(summary.n)),
+                   ("AuditShortfall", str(sum(s["shortfall"] for s in summary.strata.values()))),
+                   ("AuditFlagged", str(summary.flagged)),
+                   ("AuditTopCode", " and ".join(leaders)),
+                   ("AuditTopCount", str(top))]
+        values += [(f"AuditCode{_camel(code)}", str(totals[code])) for code, _ in AUDIT_CODES]
+    for name, system, line, condition in FP_MACROS:
+        if rates is None:
+            values.append((name, PENDING_RATES))
+            continue
+        row = rates.find(system=system, line=line, condition=condition)
+        values.append((name, num(row["false_positive_rate"], name)))
+    if rates is None:
+        values += [("FpNonrequests", PENDING_RATES), ("FpHybridFullRange", PENDING_RATES)]
+    else:
+        full = rates.find(system="hybrid", line="matched", condition="full")
+        values += [("FpNonrequests", _count(full["n_nonrequests"])),
+                   ("FpHybridFullRange", f"{num(full['fp_rate_min'], 'fp min')}--{num(full['fp_rate_max'], 'fp max')}")]
+    sources = tuple(s for s in (summary.source if summary else None, rates) if s is not None)
+    return Fragment("auditnumbers", sources, "\n".join(_macro(n, v) for n, v in values) + "\n")
+
+
 # ------------------------------------------------------------------------------------- output
 
 REQUIRED = {
@@ -435,7 +577,7 @@ BUILDERS: tuple[tuple[str, Callable[[Mapping[str, Source]], Fragment]], ...] = (
 def header(fragment: Fragment, tables_dir: str) -> str:
     lines = ["% Generated; do not edit. Regenerate with:", f"%   {COMMAND}"]
     for source in fragment.sources:
-        lines.append(f"% Source: {tables_dir}/{source.name} sha256={source.sha256}")
+        lines.append(f"% Source: {source.shown(tables_dir)} sha256={source.sha256}")
     configs = sorted({s.config for s in fragment.sources if s.config})
     lines.append(f"% Analysis config: {', '.join(configs) or 'not recorded'}")
     return "\n".join(lines) + "\n"
@@ -445,17 +587,26 @@ def provenance(fragments: Sequence[Fragment], tables_dir: str) -> str:
     """An appendix table: each generated fragment, its source files and their short hashes."""
     lines = []
     for fragment in fragments:
-        sources = "; ".join(f"\\texttt{{{s.name.replace('_', chr(92) + '_')}}} ({s.sha256[:12]})"
-                            for s in fragment.sources)
+        sources = "; ".join(f"\\texttt{{{_tt(s.name if s.directory is None else s.shown(tables_dir))}}} "
+                            f"({s.sha256[:12]})" for s in fragment.sources) or "not yet available"
         lines.append(f"\\texttt{{{fragment.name}.tex}} & {sources} \\\\")
-    body = tabular("lp{10cm}", ("Fragment", f"Sources under \\texttt{{{tables_dir.replace('_', chr(92) + '_')}}} (SHA-256 prefix)"),
+    body = tabular("lp{10cm}", ("Fragment", f"Sources under \\texttt{{{_tt(tables_dir)}}} (SHA-256 prefix)"),
                    lines)
     return body
 
 
-def build(tables: Path) -> list[Fragment]:
+def _tt(path: str) -> str:
+    return path.replace("_", "\\_")
+
+
+def build(tables: Path, audit: Path | None = None) -> list[Fragment]:
+    """Every fragment; ``audit`` is the error-audit results directory (None: not available yet)."""
     sources = {name: load_source(tables, name, columns) for name, columns in REQUIRED.items()}
-    return [builder(sources) for _, builder in BUILDERS]
+    rates = load_source(tables, NONREQUEST, NONREQUEST_REQUIRED) if (tables / f"{NONREQUEST}.csv").is_file() else None
+    summary = None
+    if audit is not None and (audit / AUDIT_SUMMARY).is_file():
+        summary = load_audit(audit / AUDIT_SUMMARY)
+    return [*(builder(sources) for _, builder in BUILDERS), audit_table(summary), audit_numbers(summary, rates)]
 
 
 def write(fragments: Sequence[Fragment], out: Path, tables_dir: str) -> list[Path]:
@@ -476,13 +627,15 @@ def write(fragments: Sequence[Fragment], out: Path, tables_dir: str) -> list[Pat
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Paper tables from the committed test analysis tables.")
     parser.add_argument("--tables", type=Path, default=Path("results/analysis/test"))
+    parser.add_argument("--audit", type=Path, default=Path("results/error_audit"),
+                        help="error-audit results (summary.json); placeholders until it exists")
     parser.add_argument("--out", type=Path, default=Path("paper/generated"))
     args = parser.parse_args(argv)
     if args.out.resolve() == args.tables.resolve():
         print("error: --out must differ from --tables", file=sys.stderr)
         return 2
     try:
-        written = write(build(args.tables), args.out, args.tables.as_posix())
+        written = write(build(args.tables, args.audit), args.out, args.tables.as_posix())
     except AnalysisError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1

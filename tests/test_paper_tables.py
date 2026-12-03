@@ -5,10 +5,12 @@ from __future__ import annotations
 import contextlib
 import io
 import itertools
+import json
 import tempfile
 import unittest
 from pathlib import Path
 
+from src.analysis import error_audit as ea
 from src.analysis import paper_tables as pt
 from src.analysis.files import AnalysisError
 from src.analysis.report import csv_bytes
@@ -169,8 +171,8 @@ class BuildTest(unittest.TestCase):
         return {f.name: f for f in pt.build(self.tables)}
 
     def test_every_fragment_is_built(self) -> None:
-        self.assertEqual(set(self.fragments()),
-                         {"overall", "confirmatory", "levels", "stages", "intents", "transfer", "numbers"})
+        self.assertEqual(set(self.fragments()), {"overall", "confirmatory", "levels", "stages", "intents", "transfer",
+                                                 "numbers", "audit", "auditnumbers"})
 
     def test_the_intent_table_has_one_labelled_row_per_category_in_fixed_order(self) -> None:
         body = self.fragments()["intents"].body
@@ -272,6 +274,8 @@ class WriteTest(unittest.TestCase):
         self.tmp.cleanup()
 
     def run_main(self, *argv: str) -> tuple[int, str, str]:
+        if "--audit" not in argv:  # hermetic: never read the repository's own results/error_audit
+            argv = ("--audit", str(Path(self.tmp.name) / "no-audit"), *argv)
         stdout, stderr = io.StringIO(), io.StringIO()
         with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
             code = pt.main(list(argv))
@@ -310,6 +314,164 @@ class WriteTest(unittest.TestCase):
     def test_the_output_directory_cannot_be_the_tables_directory(self) -> None:
         code, _, _ = self.run_main("--tables", str(self.tables), "--out", str(self.tables))
         self.assertEqual(code, 2)
+
+
+def audit_summary(per_level: int = 15, l3_drawn: int | None = None) -> dict[str, object]:
+    """A summary.json as ``error-audit report`` writes it: counts only, no IDs."""
+    codes = [code for code, _ in pt.AUDIT_CODES]
+    drawn = {"L0": per_level, "L1": per_level, "L2": per_level, "L3": per_level if l3_drawn is None else l3_drawn}
+    counts = {}
+    for level, total in drawn.items():
+        row = dict.fromkeys(codes, 0)
+        row["wrong_intent_or_slot"] = total - min(total, 3)
+        row["unsupported_addition"] = min(total, 3)
+        counts[level] = row
+    return {"design": {"seed": 20261020, "per_level": per_level, "levels": list(pt.AUDIT_LEVELS), "system": "hybrid",
+                       "line": "matched", "condition": "full", "endpoint": "request_interpretation",
+                       "error_definition": "seed-averaged request_interpretation below 0.5"},
+            "strata": [{"level": lv, "errors": 400, "quota": per_level, "drawn": d, "shortfall": per_level - d}
+                       for lv, d in drawn.items()],
+            "counts": counts, "totals": {}, "gold_questionable": 2, "n": sum(drawn.values()),
+            "over_inference": "not audited"}
+
+
+def nonrequest_rows() -> list[dict[str, object]]:
+    rows = []
+    for system, line in (("qwen2.5-7b-instruct", "test_time"), ("hybrid", "matched"), ("hybrid", "test_time")):
+        for condition in pt.CONDITIONS:
+            rows.append({"system": system, "line": line, "condition": condition, "runs": 5, "n_nonrequests": 2217,
+                         "false_positive_rate": 0.0412 if system == "hybrid" else 0.091, "fp_rate_min": 0.031,
+                         "fp_rate_max": 0.05, "unsupported_rate": 0.04})
+    return rows
+
+
+class AuditSectionTest(unittest.TestCase):
+    """Section 7: placeholders until the audit and the FP rates exist, then checked numbers."""
+
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory()
+        self.tables = Path(self.tmp.name) / "tables"
+        self.audit = Path(self.tmp.name) / "error_audit"
+        self.tables.mkdir()
+        self.audit.mkdir()
+        write_tables(self.tables, fixture_tables())
+
+    def tearDown(self) -> None:
+        self.tmp.cleanup()
+
+    def built(self) -> dict[str, pt.Fragment]:
+        return {f.name: f for f in pt.build(self.tables, self.audit)}
+
+    def write_summary(self, summary: dict[str, object]) -> None:
+        (self.audit / pt.AUDIT_SUMMARY).write_text(json.dumps(summary), encoding="utf-8")
+
+    def test_the_audit_codes_match_the_audit_tool(self) -> None:
+        self.assertEqual(tuple(code for code, _ in pt.AUDIT_CODES), ea.ERROR_CODES)
+        self.assertEqual(pt.AUDIT_DIRECTORY + "/" + pt.AUDIT_SUMMARY, ea.REPORT_STEM.as_posix() + ".json")
+
+    def test_without_sources_every_section_7_number_is_a_red_placeholder(self) -> None:
+        fragments = self.built()
+        self.assertEqual(fragments["audit"].body.strip(), pt.PENDING_AUDIT)
+        numbers = fragments["auditnumbers"].body
+        self.assertIn(r"\newcommand{\AuditN}{" + pt.PENDING_AUDIT + "}", numbers)
+        self.assertIn(r"\newcommand{\FpHybridFull}{" + pt.PENDING_RATES + "}", numbers)
+        self.assertEqual(fragments["auditnumbers"].sources, ())
+
+    def test_a_coded_audit_fills_the_table_and_the_macros(self) -> None:
+        self.write_summary(audit_summary())
+        fragments = self.built()
+        table = fragments["audit"].body
+        self.assertIn("Wrong intent or slot & 12 & 12 & 12 & 12 & 48 \\\\", table)
+        self.assertIn("Coded (of quota) & 15/15 & 15/15 & 15/15 & 15/15 & 60 \\\\", table)
+        self.assertIn("Errors in the level & 400 & 400 & 400 & 400 & 1{,}600 \\\\", table)
+        numbers = fragments["auditnumbers"].body
+        for macro in (r"\AuditN}{60}", r"\AuditShortfall}{0}", r"\AuditFlagged}{2}",
+                      r"\AuditTopCode}{wrong intent or slot}", r"\AuditTopCount}{48}", r"\AuditCodeMissedCue}{0}"):
+            self.assertIn(macro, numbers)
+
+    def test_a_short_stratum_is_shown_as_a_shortfall(self) -> None:
+        self.write_summary(audit_summary(l3_drawn=9))
+        fragments = self.built()
+        self.assertIn("& 9/15 &", fragments["audit"].body)
+        self.assertIn(r"\AuditShortfall}{6}", fragments["auditnumbers"].body)
+
+    def test_tied_leading_codes_are_both_named(self) -> None:
+        self.write_summary(audit_summary(per_level=6))
+        self.assertIn(r"\AuditTopCode}{wrong intent or slot and unsupported addition}",
+                      self.built()["auditnumbers"].body)
+
+    def test_an_audit_drawn_under_another_design_fails(self) -> None:
+        for key, value in (("system", "qwen2.5-7b-instruct"), ("condition", "none"), ("levels", ["L0", "L1"])):
+            summary = audit_summary()
+            summary["design"][key] = value
+            self.write_summary(summary)
+            with self.subTest(key=key), self.assertRaises(AnalysisError) as caught:
+                self.built()
+            self.assertEqual(caught.exception.code, "audit_design")
+
+    def test_counts_that_do_not_add_up_fail(self) -> None:
+        summary = audit_summary()
+        summary["counts"]["L2"]["missed_cue"] = 1
+        self.write_summary(summary)
+        with self.assertRaises(AnalysisError) as caught:
+            self.built()
+        self.assertEqual(caught.exception.code, "audit_counts")
+
+    def test_an_unknown_or_missing_code_fails(self) -> None:
+        summary = audit_summary()
+        summary["counts"]["L0"]["sarcasm"] = summary["counts"]["L0"].pop("missed_cue")
+        self.write_summary(summary)
+        with self.assertRaises(AnalysisError) as caught:
+            self.built()
+        self.assertEqual(caught.exception.code, "audit_codes")
+
+    def test_negative_or_fractional_counts_fail(self) -> None:
+        for bad in (-1, 1.5, True):
+            summary = audit_summary()
+            summary["gold_questionable"] = bad
+            self.write_summary(summary)
+            with self.subTest(bad=bad), self.assertRaises(AnalysisError) as caught:
+                self.built()
+            self.assertEqual(caught.exception.code, "not_a_number")
+
+    def test_a_stratum_whose_shortfall_disagrees_with_its_quota_fails(self) -> None:
+        summary = audit_summary()
+        summary["strata"][1]["shortfall"] = 2
+        self.write_summary(summary)
+        with self.assertRaises(AnalysisError) as caught:
+            self.built()
+        self.assertEqual(caught.exception.code, "audit_counts")
+
+    def test_malformed_json_fails_by_name(self) -> None:
+        (self.audit / pt.AUDIT_SUMMARY).write_bytes(b"\xff{")
+        with self.assertRaises(AnalysisError) as caught:
+            self.built()
+        self.assertEqual(caught.exception.code, "invalid_json")
+
+    def test_nonrequest_rates_fill_the_fp_macros(self) -> None:
+        rows = nonrequest_rows()
+        (self.tables / f"{pt.NONREQUEST}.csv").write_bytes(csv_bytes(list(rows[0]), rows))
+        fragments = self.built()
+        numbers = fragments["auditnumbers"].body
+        for macro in (r"\FpHybridFull}{0.041}", r"\FpQwenFull}{0.091}", r"\FpNonrequests}{2{,}217}",
+                      r"\FpHybridFullRange}{0.031--0.050}"):
+            self.assertIn(macro, numbers)
+        self.assertIn(pt.PENDING_AUDIT, numbers)  # the audit itself is still missing
+        self.assertEqual([s.name for s in fragments["auditnumbers"].sources], [f"{pt.NONREQUEST}.csv"])
+
+    def test_a_missing_fp_row_fails_instead_of_printing_a_gap(self) -> None:
+        rows = [r for r in nonrequest_rows() if not (r["system"] == "hybrid" and r["condition"] == "full")]
+        (self.tables / f"{pt.NONREQUEST}.csv").write_bytes(csv_bytes(list(rows[0]), rows))
+        with self.assertRaises(AnalysisError) as caught:
+            self.built()
+        self.assertEqual(caught.exception.code, "missing_row")
+
+    def test_the_audit_source_is_named_by_its_own_path(self) -> None:
+        self.write_summary(audit_summary())
+        out = Path(self.tmp.name) / "out"
+        pt.write(pt.build(self.tables, self.audit), out, "results/analysis/test")
+        self.assertIn("% Source: results/error_audit/summary.json sha256=", (out / "audit.tex").read_text("utf-8"))
+        self.assertIn(r"\texttt{results/error\_audit/summary.json}", (out / "provenance.tex").read_text("utf-8"))
 
 
 if __name__ == "__main__":

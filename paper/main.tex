@@ -22,6 +22,8 @@
 
 % An unresolved item the draft owner must fill in before submission.
 \newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+% Section 7's numbers; red placeholders until the error audit and the FP rates are committed.
+\input{generated/auditnumbers}
 
 \title{Does Dialogue Context Help More When Requests Are Less Direct?\\
 A Preregistered Test on Task-Oriented Dialogue Rewrites}
@@ -390,12 +392,46 @@ cannot support a context claim or a false-positive rate.
 \section{Analysis and error audit}
 \label{sec:audit}
 
-\todo{Fill after the error audit. Design (fixed before scoring): 60 request-interpretation errors
-of the hybrid under \texttt{full} on test, 15 per level L0--L3, drawn uniformly within each level
-with a seeded draw. Each is coded once from a closed set: literal reading, wrong intent or slot,
-missed cue, unsupported addition, source mismatch, malformed response, routing failure, with an
-optional flag for a questionable reference. Report counts by level and code with the shortfall,
-and the non-request false-positive rate, since over-inference is not sampled.}
+\paragraph{Design.}
+The audit design was fixed in the analysis plan before any test output was scored. Its population
+is the routed hybrid's request-interpretation errors under \texttt{full} on test: gold requests
+whose interpretation, averaged over the five router seeds, is wrong. A seeded draw takes 15 errors
+uniformly within each of L0--L3 (a level with fewer errors is taken whole). The author coded each
+error once from a closed set: \emph{literal reading} (the surface form is taken at face value),
+\emph{wrong intent or slot}, \emph{missed cue} (the context or turn holds information the model
+ignored), \emph{unsupported addition} (a slot or value with no source), \emph{source mismatch}
+(a value copied from the wrong turn), \emph{malformed response} and \emph{routing failure} (the
+router sent a request away from the interpreter). A separate flag marks a questionable reference;
+it is recorded but never removes an error. Coding was done once, by a single annotator, without
+blinding to the level, so the counts describe the errors rather than estimate their rates.
+
+\paragraph{What the errors are.}
+Table~\ref{tab:audit} gives the codes by level. Of the \AuditN{} coded errors (shortfall
+\AuditShortfall), the most common code is \AuditTopCode{} (\AuditTopCount). Literal readings
+account for \AuditCodeLiteralReading{}, missed cues for \AuditCodeMissedCue{} and routing failures
+for \AuditCodeRoutingFailure{}; \AuditFlagged{} errors carry a questionable reference.
+\todo{One or two sentences of interpretation once the codes are in: does the mix change from L0 to
+L3, and does it agree with the H4 split between detection and interpretation?}
+
+\begin{table}[t]
+  \caption{Error audit: routed hybrid, \texttt{full} context, test. Codes of the request-interpretation
+  errors drawn per rule level; one code per error. The last row is the size of each level's error
+  population, from which the draw was taken.}
+  \label{tab:audit}
+  \centering
+  \small
+  \input{generated/audit}
+\end{table}
+
+\paragraph{Over-inference.}
+The audit samples only gold requests, so it cannot see the opposite failure: acting on a request
+the user did not make. We measure that directly as the share of the \FpNonrequests{} gold
+non-requests in which a request is detected. The hybrid's rate is \FpHybridNone{} without context
+and \FpHybridFull{} with the full history (seed range \FpHybridFullRange), and \FpHybridMismatched{}
+under a mismatched history. Qwen alone, without a router, gives \FpQwenNone, \FpQwenFull{} and
+\FpQwenMismatched{} respectively. These rates are counts over a fixed set of non-requests and are
+reported without intervals (\texttt{nonrequest\_rates.csv}).
+\todo{One sentence once the rates are in: does context raise or lower over-inference, and for which system?}
 
 % ---------------------------------------------------------------------------------------------
 \section{Limitations}
@@ -413,7 +449,7 @@ only the router. DeBERTa-v3-large's test-time line is seed-unstable without cont
 \textbf{Inspected data.} Some test dialogues were inspected during development; they are
 excluded as targets but stay in the donor pool, so 568 test examples take a mismatched history
 from an inspected dialogue (split-audit summary in \texttt{data/manifests/}). \textbf{Context
-format.} A 350-token budget truncates 0.9\% of histories, and only text context is studied.
+format.} A 350-word budget truncates the history of 0.9\% of test examples, and only text context is studied.
 
 % ---------------------------------------------------------------------------------------------
 \section{Ethics and broader impact}

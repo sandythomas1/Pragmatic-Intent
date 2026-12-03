@@ -7,7 +7,7 @@ flows into the paper without edits.
 | Path | What it is | Edit by hand? |
 |---|---|---|
 | `main.tex` | The paper | Yes |
-| `references.bib` | Bibliography; surname-only entries still need first names | Yes |
+| `references.bib` | Bibliography, completed from the publisher records on 2026-11-30 | Yes |
 | `generated/*.tex` | Tables and `\newcommand` number macros, each with a provenance header | No — regenerate |
 | `figures/context_by_level.{pdf,svg}` | Figure 1 | No — regenerate |
 | `neurips_2026.sty` | Official style file, unmodified | No |
@@ -23,10 +23,18 @@ Run from the repository root.
 1. **Tables and macros** (stdlib only):
 
    ```
-   python -m src.analysis.paper_tables --tables results/analysis/test --out paper/generated
+   python -m src.analysis.paper_tables --tables results/analysis/test --audit results/error_audit --out paper/generated
    ```
 
-   A missing or duplicated input row fails by name, with no partial output.
+   A missing or duplicated input row fails by name, with no partial output. Section 7 has two
+   sources that arrive after the test analysis. Until each one exists, its numbers print as red
+   `TODO`s:
+   - `results/analysis/test/nonrequest_rates.csv` (over-inference). Make it with
+     `python -m src.analysis.nonrequest_rates --split test --out results/analysis/test`, run
+     where the Stage 2 score files are.
+   - `results/error_audit/summary.json`, from `error-audit report`.
+
+   Both steps are in [`docs/error_audit_runbook.md`](../docs/error_audit_runbook.md).
 
 2. **Figure** (needs the `figures` uv group for matplotlib):
 
@@ -49,7 +57,11 @@ Run from the repository root.
 
 ## Before submission
 
-- Search `main.tex` for `\todo` (shown in red): affiliation, the error-audit section and the
+- Run the error audit ([runbook](../docs/error_audit_runbook.md)) and regenerate the tables.
+  Then write the two Section 7 interpretation sentences.
+- Search `main.tex` for `\todo` (shown in red): the affiliation, those two sentences and the
   acknowledgements.
-- Complete the surname-only entries in `references.bib` from the publisher's record.
+- `src/analysis/figures.py` differs from its freeze pin because of the Figure 1 legend fix. Until
+  a dated amendment records that change, or the change is undone, `freeze verify` fails on this
+  branch.
 - The `preprint` option prints the author block. For an anonymous submission, drop the option.
