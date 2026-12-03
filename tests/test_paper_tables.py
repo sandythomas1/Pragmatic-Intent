@@ -363,7 +363,9 @@ class AuditSectionTest(unittest.TestCase):
         return {f.name: f for f in pt.build(self.tables, self.audit)}
 
     def write_summary(self, summary: dict[str, object]) -> None:
-        (self.audit / pt.AUDIT_SUMMARY).write_text(json.dumps(summary), encoding="utf-8")
+        # Same serialisation as ``error-audit report``: sorted keys, so code order is alphabetical.
+        (self.audit / pt.AUDIT_SUMMARY).write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n",
+                                                  encoding="utf-8")
 
     def test_the_audit_codes_match_the_audit_tool(self) -> None:
         self.assertEqual(tuple(code for code, _ in pt.AUDIT_CODES), ea.ERROR_CODES)
@@ -416,6 +418,22 @@ class AuditSectionTest(unittest.TestCase):
         with self.assertRaises(AnalysisError) as caught:
             self.built()
         self.assertEqual(caught.exception.code, "audit_counts")
+
+    def test_codes_in_any_key_order_are_read_in_table_order(self) -> None:
+        summary = audit_summary()
+        for level, row in summary["counts"].items():
+            summary["counts"][level] = dict(reversed(list(row.items())))
+        (self.audit / pt.AUDIT_SUMMARY).write_text(json.dumps(summary), encoding="utf-8")
+        table = self.built()["audit"].body
+        self.assertIn("Wrong intent or slot & 12 & 12 & 12 & 12 & 48 \\\\", table)
+
+    def test_a_missing_code_fails(self) -> None:
+        summary = audit_summary()
+        del summary["counts"]["L1"]["malformed_response"]
+        self.write_summary(summary)
+        with self.assertRaises(AnalysisError) as caught:
+            self.built()
+        self.assertEqual(caught.exception.code, "audit_codes")
 
     def test_an_unknown_or_missing_code_fails(self) -> None:
         summary = audit_summary()

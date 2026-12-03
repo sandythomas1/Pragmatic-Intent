@@ -415,8 +415,13 @@ Table~\ref{tab:audit} gives the codes by level. Of the \AuditN{} coded errors (s
 \AuditShortfall), the most common code is \AuditTopCode{} (\AuditTopCount). Literal readings
 account for \AuditCodeLiteralReading{}, missed cues for \AuditCodeMissedCue{} and routing failures
 for \AuditCodeRoutingFailure{}; \AuditFlagged{} errors carry a questionable reference.
-\todo{One or two sentences of interpretation once the codes are in: does the mix change from L0 to
-L3, and does it agree with the H4 split between detection and interpretation?}
+The mix shifts with level: wrong intent or slot leads at L0 (6 of 15) and falls to 3 at L2 and
+L3, literal readings rise from 1 at L0 to 3 at L2 and L3, and missed cues stay between 4 and 6 at
+every level. Routing failures are only \AuditCodeRoutingFailure{} of the \AuditN, which agrees with
+H4: almost all errors arise after a request has been detected, in recovering what was asked for.
+Four of the routing failures fall at L3, so detection is not free at the most indirect level.
+Unsupported additions and source mismatches together account for 6 errors, so the audit gives the
+copied-slot account of the booking loss in H5 little support, although it was not drawn by intent.
 
 \begin{table}[t]
   \caption{Error audit: routed hybrid, \texttt{full} context, test. Codes of the request-interpretation
@@ -436,7 +441,9 @@ and \FpHybridFull{} with the full history (seed range \FpHybridFullRange), and \
 under a mismatched history. Qwen alone, without a router, gives \FpQwenNone, \FpQwenFull{} and
 \FpQwenMismatched{} respectively. These rates are counts over a fixed set of non-requests and are
 reported without intervals (\texttt{nonrequest\_rates.csv}).
-\todo{One sentence once the rates are in: does context raise or lower over-inference, and for which system?}
+Context barely moves the hybrid's over-inference, because its router decides whether the
+interpreter runs, but it roughly triples Qwen's; a mismatched history raises it as much as the true
+one, so Qwen over-infers from having any history rather than from what the history says.
 
 % ---------------------------------------------------------------------------------------------
 \section{Limitations}

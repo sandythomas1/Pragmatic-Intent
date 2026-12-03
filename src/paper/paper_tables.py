@@ -480,7 +480,7 @@ def load_audit(path: Path) -> AuditSummary:
         raise AnalysisError("audit_malformed", f"{path.name}: levels must be {list(AUDIT_LEVELS)}")
     counts = {}
     for level, row in summary["counts"].items():
-        if not isinstance(row, dict) or list(row) != codes:
+        if not isinstance(row, dict) or sorted(row) != sorted(codes):  # the report writes keys sorted
             raise AnalysisError("audit_codes", f"{path.name}: {level} must count exactly {codes}")
         counts[level] = {code: _int(row[code], f"{level} {code}") for code in codes}
         if sum(counts[level].values()) != strata[level]["drawn"]:
