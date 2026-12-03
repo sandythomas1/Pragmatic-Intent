@@ -23,14 +23,14 @@ Run from the repository root.
 1. **Tables and macros** (stdlib only):
 
    ```
-   python -m src.analysis.paper_tables --tables results/analysis/test --audit results/error_audit --out paper/generated
+   python -m src.paper.paper_tables --tables results/analysis/test --audit results/error_audit --out paper/generated
    ```
 
    A missing or duplicated input row fails by name, with no partial output. Section 7 has two
    sources that arrive after the test analysis. Until each one exists, its numbers print as red
    `TODO`s:
    - `results/analysis/test/nonrequest_rates.csv` (over-inference). Make it with
-     `python -m src.analysis.nonrequest_rates --split test --out results/analysis/test`, run
+     `python -m src.paper.nonrequest_rates --split test --out results/analysis/test`, run
      where the Stage 2 score files are.
    - `results/error_audit/summary.json`, from `error-audit report`.
 
@@ -61,7 +61,7 @@ Run from the repository root.
   Then write the two Section 7 interpretation sentences.
 - Search `main.tex` for `\todo` (shown in red): the affiliation, those two sentences and the
   acknowledgements.
-- `src/analysis/figures.py` differs from its freeze pin because of the Figure 1 legend fix. Until
-  a dated amendment records that change, or the change is undone, `freeze verify` fails on this
-  branch.
+- The paper code lives in `src/paper/`, outside the freeze (which pins `src/analysis/*.py`), so it
+  can change without an amendment. Any edit under `src/analysis/` after the freeze needs a dated
+  `freeze amend`. Amendment 2 (2026-12-02) records the Figure 1 legend fix in `figures.py`.
 - The `preprint` option prints the author block. For an anonymous submission, drop the option.

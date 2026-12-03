@@ -2,14 +2,14 @@
 
 Run from the repository root (Python 3.12, standard library only)::
 
-    python -m src.analysis.paper_tables --tables results/analysis/test --out paper/generated
+    python -m src.paper.paper_tables --tables results/analysis/test --out paper/generated
 
 Every number the paper prints comes from ``results/analysis/test/*.csv``: the tables as ``.tex``
 fragments, and the numbers quoted in the prose as macros in ``numbers.tex``. Nothing is typed by
 hand.
 
 Section 7 has two optional sources that arrive after the test analysis: the non-request
-false-positive rates (``nonrequest_rates.csv``, from ``src.analysis.nonrequest_rates``) and the
+false-positive rates (``nonrequest_rates.csv``, from ``src.paper.nonrequest_rates``) and the
 error audit's text-free counts (``results/error_audit/summary.json``, from ``error-audit report``).
 Until each exists, ``audit.tex`` and ``auditnumbers.tex`` carry red ``\todo`` placeholders, so the
 paper still builds; once it exists, it is checked like every other source. Each fragment opens with a comment naming its source files, their SHA-256 and the analysis
@@ -40,7 +40,7 @@ from src.analysis.report import _ID_PATTERN as DIALOGUE_ID_PATTERN
 from src.analysis.report import write_atomic
 
 MAX_TABLE_BYTES = 8 << 20
-COMMAND = ("python -m src.analysis.paper_tables --tables results/analysis/test --audit results/error_audit "
+COMMAND = ("python -m src.paper.paper_tables --tables results/analysis/test --audit results/error_audit "
            "--out paper/generated")
 _CONFIG = re.compile(r"\(config ([0-9a-f]{12})\)")
 

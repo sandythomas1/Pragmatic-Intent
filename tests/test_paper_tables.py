@@ -11,9 +11,9 @@ import unittest
 from pathlib import Path
 
 from src.analysis import error_audit as ea
-from src.analysis import paper_tables as pt
 from src.analysis.files import AnalysisError
 from src.analysis.report import csv_bytes
+from src.paper import paper_tables as pt
 
 PROVENANCE = "report.json#provenance (config 0123456789ab)"
 STATS = {"point": 0.25, "ci_low": 0.2, "ci_high": 0.3, "p": 0.04, "p_holm": 0.08, "examples": 1200,

@@ -18,8 +18,9 @@ text-free codes file, and only that file and the counts are committed.
 
 Use the `pi-test` clone on `cbu-5090-left`. It already has the test predictions, the Stage 2
 score files and `outputs/analysis/test/report.json` from job 469. Check out the paper branch,
-which has the new rates command. The audit code itself (`error_audit.py`, `outcomes.py`,
-`inputs.py`) is byte-identical to the frozen pins.
+which has the new rates command (`src/paper/`, outside the freeze). The analysis code verifies
+against the freeze record there: amendment 2 records the only change, the Figure 1 legend in
+`figures.py`.
 
 ```bash
 set -euo pipefail
@@ -27,9 +28,10 @@ cd ~/pi-test
 git status --short                         # must print nothing
 git fetch origin && git checkout paper/draft-v1 && git pull --ff-only
 PY="uv run --locked --no-sync python -E -s"
+$PY -m src.data.freeze verify              # must print "verified" (content after amendment 2)
 
 # 1a. Over-inference: non-request false-positive rates (counts only, safe to show anyone)
-$PY -m src.analysis.nonrequest_rates --split test --out results/analysis/test
+$PY -m src.paper.nonrequest_rates --split test --out results/analysis/test
 cat results/analysis/test/nonrequest_rates.md          # fine to paste to Claude
 
 # 1b. Draw and register the 60 errors (prints counts and a path, never IDs)
@@ -108,5 +110,5 @@ git push
 spec 007 FR26 requires. Don't `cat` it into a chat.
 
 Then tell Claude it's pushed. Claude regenerates the paper tables
-(`python -m src.analysis.paper_tables`), which fills Table 7 and every Section 7 number, and
+(`python -m src.paper.paper_tables`), which fills Table 7 and every Section 7 number, and
 writes the two interpretation sentences marked `\todo` from the counts.

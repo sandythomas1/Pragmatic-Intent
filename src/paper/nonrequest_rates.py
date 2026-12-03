@@ -2,7 +2,7 @@
 
 Run from the repository root, where the Stage 2 score files are (the lab or the evidence archive)::
 
-    python -m src.analysis.nonrequest_rates --metrics outputs/stage2/metrics --split test \\
+    python -m src.paper.nonrequest_rates --metrics outputs/stage2/metrics --split test \\
         --out results/analysis/test
 
 The error audit samples only interpretation errors on gold requests, so it can never see

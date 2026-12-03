@@ -1,6 +1,6 @@
 % Pragmatic Intent: FR-12 paper draft (NeurIPS 2026 style, preprint mode).
 % Every number in a table, and every number in the results prose, comes from paper/generated/,
-% which src/analysis/paper_tables.py writes from the frozen test analysis. Do not type results by
+% which src/paper/paper_tables.py writes from the frozen test analysis. Do not type results by
 % hand: change the analysis, regenerate, rebuild. See paper/README.md.
 \documentclass{article}
 
@@ -214,7 +214,8 @@ only the test-time line. Mismatched contrasts always use the test-time line.
 The data, rules, prompts, model revisions, hyperparameters and analysis plan were frozen in a
 hashed record before test inference. One amendment, logged before any test output was read,
 re-pinned the selected prompt after a development-set bug fix. An earlier Qwen test run that
-predated the amendment was archived unread.
+predated the amendment was archived unread. A second amendment, after the test analysis,
+re-pinned the figure script for a change to its legend's labels and placement; no statistic changed.
 
 \paragraph{Prompt selection.}
 Two prompts were written before any development run: P1 gives zero-shot schema instructions,
@@ -490,7 +491,8 @@ Every table is generated from the frozen test analysis (analysis config \texttt{
 by a single command run from the repository root:
 {\footnotesize
 \begin{verbatim}
-python -m src.analysis.paper_tables --tables results/analysis/test --out paper/generated
+python -m src.paper.paper_tables --tables results/analysis/test \
+    --audit results/error_audit --out paper/generated
 \end{verbatim}
 }
 Each generated fragment records the command, the SHA-256 of every input file and the analysis

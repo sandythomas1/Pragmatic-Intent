@@ -10,9 +10,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from src.analysis import nonrequest_rates as nr
 from src.analysis.config import CONDITIONS
 from src.analysis.files import AnalysisError
+from src.paper import nonrequest_rates as nr
 
 SEEDS = (13, 42, 2026)
 
