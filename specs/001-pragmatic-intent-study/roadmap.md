@@ -250,6 +250,10 @@ Freeze, leakage checks, scorer verification and honest limits are never cut.
     `p2.txt` from before the aea7d53 prompt fix (`5c7d9b82`); the selected P2 is `b736f5e4`, as in
     the selection run's provenance. Content is now `5c5759f767c9`, and `verify` passes on a fresh
     render. No test run had used the freeze. The paper discloses the amendment.
+  - C, 2026-12-02 (Sandy approved): amendment 2 on `paper/draft-v1` re-pins
+    `src/analysis/figures.py` after the Figure 1 legend fix, which is presentation only. Content is
+    now `ee4bc02c4533`, and `verify` passes. Paper-only code moved to `src/paper/`, which the freeze
+    doesn't cover. Next is the error audit ([runbook](../../docs/error_audit_runbook.md)).
   - Left for S: merge the freeze PR, then on the lab pull `main`, regenerate `data/interim/`,
     render P2 and run `freeze verify`. It must print "verified" before the grid.
 - [ ] S: WP-09 test grid on the 5090 after the freeze (planned around Nov 9). The recipe's test

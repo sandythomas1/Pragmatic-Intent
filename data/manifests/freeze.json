@@ -11,10 +11,22 @@
       "on": "2026-11-11",
       "previous_content_sha256": "64454bed0ecc459f571e7930ea3de8f9145a7002ca75fcc1546c710320a68740",
       "reason": "Correct the rendered P2 pin: the 2026-11-09 write hashed a stale local render from before the aea7d53 prompt fix (5c7d9b82). The selected P2 is the post-fix render b736f5e4, as in the selection run provenance. No test run has used the freeze."
+    },
+    {
+      "changes": {
+        "code.src/analysis/figures.py": {
+          "new": "f82e77389ac016fdf3d74ec89dd7a2a0fd1bacae26e76bc65d383c1c14f874f1",
+          "old": "ddbd72fdf700675905f31b98feced2ad0a8d5b536a7405f7760be05264543c26"
+        }
+      },
+      "commit": "ba5a012f344fbee08f49e347c688caa3869b9a8c",
+      "on": "2026-12-02",
+      "previous_content_sha256": "5c5759f767c9571ee0a01e5092b8ad03d390a73ec2474b89c00f69bab16e9982",
+      "reason": "Re-pin src/analysis/figures.py after a presentation-only change to the Figure 1 legend (endpoint label text and legend placement inside the canvas, which savefig had clipped). Made after the test analysis; no statistic, estimand, gate, scored output or test input changes."
     }
   ],
   "analysis_config_sha256": "231365295e222af75627dbe1b8de92b2b1f09712cbf2ff58cf7416c8175acd18",
-  "content_sha256": "5c5759f767c9571ee0a01e5092b8ad03d390a73ec2474b89c00f69bab16e9982",
+  "content_sha256": "ee4bc02c4533514b90e991d47038a9e7e4bddb1d168fb1024399f0becf0234d1",
   "freeze_date": "2026-11-09",
   "inputs_path": "configs/freeze/freeze-v1.toml",
   "original_pins": {
@@ -126,7 +138,7 @@
     "code.src/analysis/config.py": "db42c4abf083d86f3a0f0bb755eb8d9a8a7f09524886d427528744ecb97797c8",
     "code.src/analysis/error_audit.py": "d2565d294d39e15377e94be307ae508d0af443c777cdc2b770633b6905dfa480",
     "code.src/analysis/estimands.py": "ca18e8dc5538cd001b22a1944598c2fe687729553b2908605f22e406b22e30c3",
-    "code.src/analysis/figures.py": "ddbd72fdf700675905f31b98feced2ad0a8d5b536a7405f7760be05264543c26",
+    "code.src/analysis/figures.py": "f82e77389ac016fdf3d74ec89dd7a2a0fd1bacae26e76bc65d383c1c14f874f1",
     "code.src/analysis/files.py": "a511c908bfc85b9956bb44946ec31707ffc98573f2c246174ef5c3845e04c5cc",
     "code.src/analysis/freeze.py": "ff3c014e7c6fa263a919204bfb9350a9715fe78dc0178f4f9c7e92caf2d9fa67",
     "code.src/analysis/inputs.py": "4c7c95e83cdd530c62acaaf5022a35d55f0df13a748cd2abc742a7fb5c46fbbd",
