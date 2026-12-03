@@ -397,14 +397,18 @@ cannot support a context claim or a false-positive rate.
 The audit design was fixed in the analysis plan before any test output was scored. Its population
 is the routed hybrid's request-interpretation errors under \texttt{full} on test: gold requests
 whose interpretation, averaged over the five router seeds, is wrong. A seeded draw takes 15 errors
-uniformly within each of L0--L3 (a level with fewer errors is taken whole). The author coded each
-error once from a closed set: \emph{literal reading} (the surface form is taken at face value),
+uniformly within each of L0--L3 (a level with fewer errors is taken whole). Claude Opus 5.5
+(Anthropic), a large language model, not a person, coded each error once from a closed set: \emph{literal reading} (the surface form is taken at face value),
 \emph{wrong intent or slot}, \emph{missed cue} (the context or turn holds information the model
 ignored), \emph{unsupported addition} (a slot or value with no source), \emph{source mismatch}
 (a value copied from the wrong turn), \emph{malformed response} and \emph{routing failure} (the
 router sent a request away from the interpreter). A separate flag marks a questionable reference;
-it is recorded but never removes an error. Coding was done once, by a single annotator, without
-blinding to the level, so the counts describe the errors rather than estimate their rates.
+it is recorded but never removes an error. Ties resolve to the first code that fits, in the order
+routing failure, malformed response, literal reading, missed cue, source mismatch, unsupported
+addition, wrong intent or slot. Coding was done once, by that single model coder, without blinding
+to the level, and no person checked the codes, so the counts describe the errors rather than
+estimate their rates. A model coding the errors of a system that itself uses a language model may
+share its blind spots.
 
 \paragraph{What the errors are.}
 Table~\ref{tab:audit} gives the codes by level. Of the \AuditN{} coded errors (shortfall
@@ -441,8 +445,9 @@ reported without intervals (\texttt{nonrequest\_rates.csv}).
 \textbf{Proxy labels.} The levels come from wording rules, not human judgments of indirectness,
 and the L3 rule is unreliable. DIRECT's direct/indirect labels are weak, and the intent
 reference is the original turn's acts, which a rewrite may not fully preserve. \textbf{One
-annotator.} All rule checks and the error audit are by the author, so no inter-annotator agreement
-is available. \textbf{Coverage.} \texttt{cat-v1} covers four MultiWOZ intents; troubleshooting,
+annotator.} All rule checks are by the author, and the error audit was coded by an LLM (Claude
+Opus 5.5) rather than a person, so no inter-annotator agreement is available and the audit codes
+are not human judgments. \textbf{Coverage.} \texttt{cat-v1} covers four MultiWOZ intents; troubleshooting,
 advice and device control are absent. \textbf{Observational levels.} Levels are not randomised,
 and they correlate with intent and turn position. \textbf{Panel.} One LLM and one interpreter
 are tested, and the hybrid's five seeds share one interpreter pass, so its seed variation reflects
