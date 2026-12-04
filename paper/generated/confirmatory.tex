@@ -1,0 +1,25 @@
+% Generated; do not edit. Regenerate with:
+%   python -m src.paper.paper_tables --tables results/analysis/test --audit results/error_audit --out paper/generated
+% Source: results/analysis/test/primary_test.csv sha256=375d4b6dba3cbf690062ec67cb6234d2a7793056df30b8aee61f080e798a2989
+% Source: results/analysis/test/holm.csv sha256=b2b5cc29eaf0c9912d61fb606776e9a8f238c7847118363f98b675458cca9a4e
+% Analysis config: 231365295e22
+\begin{tabular}{lrcr}
+\toprule
+Statistic & Estimate & 95\% CI & $p$ \\
+\midrule
+\multicolumn{4}{l}{\emph{Confirmatory (H2): routed hybrid, interpretation, L2$-$L0 of full$-$none}} \\
+Linear contrast & $-$0.005 & [$-$0.027, 0.018] & 0.686 \\
+Quadratic term (descriptive) & +0.019 & [$-$0.020, 0.057] & -- \\
+\midrule
+\multicolumn{4}{l}{\emph{Secondary family (Holm-adjusted $p$)}} \\
+H1: interpretation trend L2$-$L0, none & +0.033 & [0.012, 0.054] & 0.008 \\
+H2 (detection): L2$-$L0 of full$-$none & 0.000 & [$-$0.008, 0.009] & 0.940 \\
+H4: detection drop $-$ oracle drop & +0.024 & [$-$0.005, 0.055] & 0.213 \\
+Control: full$-$mismatched (interp.) & +0.057 & [0.048, 0.066] & $<$0.001 \\
+H3: TF-IDF (utterance) $-$ hybrid (detection) & $-$0.089 & [$-$0.093, $-$0.084] & $<$0.001 \\
+H3: TF-IDF (context) $-$ hybrid (detection) & $-$0.079 & [$-$0.084, $-$0.073] & $<$0.001 \\
+H3: DeBERTa-v3-base $-$ hybrid (detection) & $-$0.071 & [$-$0.075, $-$0.067] & $<$0.001 \\
+H3: DeBERTa-v3-large $-$ hybrid (detection) & $-$0.004 & [$-$0.006, $-$0.002] & $<$0.001 \\
+H3: Qwen2.5-7B-Instruct $-$ hybrid (interp.) & +0.002 & [0.001, 0.003] & 0.004 \\
+\bottomrule
+\end{tabular}

@@ -1,0 +1,97 @@
+{
+  "counts": {
+    "L0": {
+      "literal_reading": 1,
+      "malformed_response": 0,
+      "missed_cue": 4,
+      "routing_failure": 2,
+      "source_mismatch": 1,
+      "unsupported_addition": 1,
+      "wrong_intent_or_slot": 6
+    },
+    "L1": {
+      "literal_reading": 2,
+      "malformed_response": 0,
+      "missed_cue": 6,
+      "routing_failure": 0,
+      "source_mismatch": 0,
+      "unsupported_addition": 1,
+      "wrong_intent_or_slot": 6
+    },
+    "L2": {
+      "literal_reading": 3,
+      "malformed_response": 0,
+      "missed_cue": 6,
+      "routing_failure": 0,
+      "source_mismatch": 0,
+      "unsupported_addition": 3,
+      "wrong_intent_or_slot": 3
+    },
+    "L3": {
+      "literal_reading": 3,
+      "malformed_response": 0,
+      "missed_cue": 5,
+      "routing_failure": 4,
+      "source_mismatch": 0,
+      "unsupported_addition": 0,
+      "wrong_intent_or_slot": 3
+    }
+  },
+  "design": {
+    "condition": "full",
+    "endpoint": "request_interpretation",
+    "error_definition": "seed-averaged request_interpretation below 0.5",
+    "levels": [
+      "L0",
+      "L1",
+      "L2",
+      "L3"
+    ],
+    "line": "matched",
+    "per_level": 15,
+    "seed": 20261020,
+    "system": "hybrid"
+  },
+  "gold_questionable": 18,
+  "n": 60,
+  "over_inference": "not audited; reported as the non-request false-positive rate (spec 007 FR25)",
+  "strata": [
+    {
+      "drawn": 15,
+      "errors": 3155,
+      "level": "L0",
+      "quota": 15,
+      "shortfall": 0
+    },
+    {
+      "drawn": 15,
+      "errors": 1425,
+      "level": "L1",
+      "quota": 15,
+      "shortfall": 0
+    },
+    {
+      "drawn": 15,
+      "errors": 1694,
+      "level": "L2",
+      "quota": 15,
+      "shortfall": 0
+    },
+    {
+      "drawn": 15,
+      "errors": 285,
+      "level": "L3",
+      "quota": 15,
+      "shortfall": 0
+    }
+  ],
+  "totals": {
+    "literal_reading": 9,
+    "malformed_response": 0,
+    "missed_cue": 21,
+    "routing_failure": 6,
+    "source_mismatch": 1,
+    "unsupported_addition": 5,
+    "wrong_intent_or_slot": 18
+  }
+}
