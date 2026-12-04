@@ -19,7 +19,7 @@ is the December class paper, written as a computer-science paper. The literary s
 optional add-on that is cut first. IndirectRequests is back as a separate transfer test (FR-15).
 WDSI, the 2027 timeline and the hallucination review are gone (D-08, WP-12 withdrawn).
 
-**Schedule pressure.** D-01: Sandy's working estimate is a **Dec 3** due date (unconfirmed). The
+**Schedule pressure.** D-01: the due date is **Dec 6** (Sandy, 2026-11-23; the earlier Dec 3 was an estimate). The
 schedule below compresses spec §14's windows by about 8 days, mostly out of the run, analysis and
 writing windows. The first things to cut are the literary add-on, the second encoder and
 mismatched_one, then the IndirectRequests transfer test.
@@ -40,7 +40,7 @@ Freeze, leakage checks, scorer verification and honest limits are never cut.
 
 | ID | Status | Note |
 |---|---|---|
-| D-01 due date | **Estimated Dec 3** (Sandy, 2026-10-10) | Unconfirmed; replan if the syllabus says otherwise. |
+| D-01 due date | **Dec 6** (Sandy, 2026-11-23) | Confirmed. Replaces the Dec 3 estimate of 2026-10-10. |
 | D-02 second rater | Not required for option A's mechanical labels | Any later human/LLM-judge agreement still needs its own raters and limitations. |
 | D-03 intents/slots | `cat-v1` / MultiWOZ acts under option A | Spec 005 scores observed Inform values and Request names; no contextual-taxonomy approval gate. |
 | D-04 test size/power | Official DIRECT test split; inferential status open | Audit prior inspection and coverage before the study freeze; sparse/noisy rule levels can remain exploratory. |
@@ -73,7 +73,7 @@ Freeze, leakage checks, scorer verification and honest limits are never cut.
 - [x] C: Spec 002, literary source registration and screening inventory (2026-10-10). Both editions
   are pinned. A real-file smoke check gives 284 fables and 31,102 verses. A scratch-dir
   draw/propose/export/validate flow passes. 172 tests pass on Windows.
-- [x] S: Estimate the class due date (D-01): Dec 3. Confirm against the syllabus.
+- [x] S: Estimate the class due date (D-01): Dec 3, later confirmed as Dec 6 (Sandy, 2026-11-23).
 - [x] S: John 2 goes to the dev pilot as an explicitly assigned, inspected family, so it can never be test (2026-10-10).
 - [x] C (approved by S): Literary pilot draw, 2026-10-10. There were 8 Aesop fables, plus
   `kjv:cana-wedding` (John 2), giving 22 candidates. **Seed provenance:** 6 fables come from seed 99. That seed was first used
