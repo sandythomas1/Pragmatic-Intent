@@ -142,8 +142,9 @@ We join DIRECT's rewrites to MultiWOZ~2.1 and keep MultiWOZ's official splits; D
 dialogues that MultiWOZ assigns to validation become development data. Each example is one
 rewritten user turn after the first turn, so every example has some history. A split audit,
 completed before scoring, removed cross-split duplicates and inspected dialogues. The test set
-holds 10{,}465 examples from 934 dialogues.\footnote{Counts from
-\texttt{results/analysis/test/report.json} and the split-audit summary; see
+holds 10{,}465 examples from 934 dialogues.\footnote{Counts from the test analysis report
+(\texttt{outputs/analysis/test/report.json}, kept in the private results package) and the
+split-audit summary (\texttt{data/manifests/split\_audit\_test\_summary.json}); see
 Appendix~\ref{app:repro}.} Exact duplicates within test are flagged (15.0\%) and re-analysed in a
 sensitivity line that drops them.
 
@@ -515,6 +516,14 @@ from \texttt{results/analysis/test/figure\_data.csv} by \texttt{python -m src.an
 The freeze record, prompts, model revisions and per-run commands are in the repository's
 \texttt{data/manifests/} and \texttt{configs/} directories: \texttt{configs/stage1/} for TF-IDF and DeBERTa,
 \texttt{configs/llm/} for Qwen and its prompts.
+\texttt{docs/reproduction.md} gives the whole path from a fresh clone to this PDF, and
+\texttt{docs/datasheet.md} describes the data.
+
+The predictions, run provenance, analysis report and a small walkthrough of the two-stage task
+(\texttt{python -m src.demo}) hold DIRECT and MultiWOZ text, so they are kept in a private results
+package rather than in git. Its manifest, \texttt{results/package/MANIFEST.json}, lists the SHA-256
+of every file, and \texttt{python -m src.paper.package verify} checks a copy of the package
+against it.
 
 \begin{table}[h]
   \caption{Inputs behind each generated fragment.}

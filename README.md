@@ -36,6 +36,22 @@ experiments or change research files.
 The [original proposal](<docs/Pragmatic_Intent_Detection_Proposal_Plain .pdf>) is preserved.
 The [synthetic plan](docs/synthetic_data_plan.md) is historical and inactive.
 
+## December deliverables (FR-12)
+
+The test grid, the test analysis and the error audit are done, and the paper is in
+[`paper/`](paper/README.md). The primary H2 contrast's interval includes 0. Around the paper:
+
+- [Datasheet](docs/datasheet.md): sources, labels, splits, context conditions, exclusions, licensing
+  and reconstruction.
+- [Reproduction guide](docs/reproduction.md): from a fresh clone to the PDF.
+- [Results package](docs/results_package.md): a private archive of every prediction, run record and
+  analysis output; its manifest is [committed](results/package/MANIFEST.json) and
+  `python -m src.paper.package verify` checks a copy.
+- Demo: `python -m src.demo` walks seeded test examples through the router and interpreter under
+  each context condition (`--html` for a page). It reads saved predictions, so it needs no GPU.
+
+The status notes below are historical, from before the freeze.
+
 ## Implementation status
 
 The existing DIRECT + MultiWOZ join, annotation tools, calibration rounds 1-3, weak-supervision
