@@ -2,6 +2,41 @@
 
 **Pragmatic Intent Detection for AI Assistants: An Empirical Study of Conversational Context and Linguistic Ambiguity**
 
+The project tests whether earlier dialogue helps models understand *indirect* requests ("We're
+bringing the dog" meaning "find a pet-friendly hotel") more than direct ones. It scores TF-IDF,
+DeBERTa-v3, Qwen2.5-7B-Instruct and a routed hybrid on MultiWOZ turns rewritten by DIRECT, with no
+context, one turn, the full history, or another dialogue's history. The preregistered test found no
+growth in the context benefit with indirectness. Models do use the true context, though, and the
+bottleneck is interpreting a request rather than detecting it. The paper is
+[`paper/main.pdf`](paper/main.pdf).
+
+## Quick start
+
+Python 3.12, from the repository root.
+
+```bash
+# 1. Tests (standard library only)
+python -m unittest discover -s tests -t .
+
+# 2. Data: not included (DIRECT has no redistribution license). Download and join it as described in
+#    docs/data_sources.md; the sources are DIRECT (github.com/junya-takayama/DIRECT) and
+#    MultiWOZ 2.1 (github.com/budzianowski/multiwoz).
+
+# 3. Interactive demo (needs the saved test predictions under outputs/, from the private results
+#    package, and Ollama serving qwen2.5:7b-instruct for the live tab)
+python -m venv .venv-demo && .venv-demo/bin/pip install "gradio>=5,<6"
+python -m src.llm.prompt_gen render                       # frozen P2 prompt -> outputs/llm/prompts/
+OLLAMA_URL=http://localhost:11434 .venv-demo/bin/python -m src.demo.app
+```
+
+The demo opens at <http://127.0.0.1:7860> with two tabs. **Test set, side by side** draws real
+test examples and shows the hybrid, Qwen alone and TF-IDF under each context condition against gold.
+**Try your own** runs Qwen live with the study's frozen prompt and JSON schema on new text, without
+and with context. Model weights are not included: Qwen2.5-7B-Instruct is
+[on Hugging Face](https://huggingface.co/Qwen/Qwen2.5-7B-Instruct) (`ollama pull qwen2.5:7b-instruct`
+for the demo), and the DeBERTa-v3 routers are retrained by the [reproduction guide](docs/reproduction.md),
+which goes from a fresh clone to the PDF.
+
 ## Research question
 
 > How do conversational context and linguistic ambiguity interact when machine learning and language models infer a user's underlying intent?
@@ -35,6 +70,23 @@ experiments or change research files.
 
 The [original proposal](<docs/Pragmatic_Intent_Detection_Proposal_Plain .pdf>) is preserved.
 The [synthetic plan](docs/synthetic_data_plan.md) is historical and inactive.
+
+## December deliverables (FR-12)
+
+The test grid, the test analysis and the error audit are done, and the paper is in
+[`paper/`](paper/README.md). The primary H2 contrast's interval includes 0. Around the paper:
+
+- [Datasheet](docs/datasheet.md): sources, labels, splits, context conditions, exclusions, licensing
+  and reconstruction.
+- [Reproduction guide](docs/reproduction.md): from a fresh clone to the PDF.
+- [Results package](docs/results_package.md): a private archive of every prediction, run record and
+  analysis output; its manifest is [committed](results/package/MANIFEST.json) and
+  `python -m src.paper.package verify` checks a copy.
+- Demo: `python -m src.demo` walks seeded test examples through the router and interpreter under
+  each context condition (`--html` for a page). It reads saved predictions, so it needs no GPU.
+  `python -m src.demo.app` is the interactive version, with a live Qwen tab (see Quick start).
+
+The status notes below are historical, from before the freeze.
 
 ## Implementation status
 

@@ -13,8 +13,8 @@ flows into the paper without edits.
 | `neurips_2026.sty` | Official style file, unmodified | No |
 
 Hand-typed data-description counts (test size, exclusions, rule agreement, truncation) cite their
-source in a footnote or inline: `results/analysis/test/report.json` and
-`data/manifests/split_audit_test_summary.json`.
+source in a footnote or inline: `outputs/analysis/test/report.json` (private; in the results
+package) and `data/manifests/split_audit_test_summary.json`.
 
 ## Rebuild
 
@@ -55,12 +55,14 @@ Run from the repository root.
    With Perl installed, `latexmk -pdf main.tex` does the same thing. Build artefacts, including
    `main.pdf`, are ignored by git.
 
-## Before submission
+## Status (2026-12-08)
 
-- Run the error audit ([runbook](../docs/error_audit_runbook.md)) and regenerate the tables.
-  Then write the two Section 7 interpretation sentences.
-- Search `main.tex` for `\todo` (shown in red): the affiliation, those two sentences and the
-  acknowledgements.
+- Section 7 is filled from the error audit (coded by an LLM; the paper says so) and the tables are
+  regenerated. No `\todo` remains in `main.tex`.
+- The FR-12 package around the paper: [datasheet](../docs/datasheet.md),
+  [reproduction guide](../docs/reproduction.md), [results package](../docs/results_package.md)
+  (private archive, committed manifest) and the walkthrough demo (`python -m src.demo`).
+- On the Mac, build the PDF with `tectonic -X compile main.tex` (MacTeX's `pdflatex` lacks `environ.sty`).
 - The paper code lives in `src/paper/`, outside the freeze (which pins `src/analysis/*.py`), so it
   can change without an amendment. Any edit under `src/analysis/` after the freeze needs a dated
   `freeze amend`. Amendment 2 (2026-12-02) records the Figure 1 legend fix in `figures.py`.
