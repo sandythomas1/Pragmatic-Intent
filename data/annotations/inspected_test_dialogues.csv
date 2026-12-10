@@ -9,6 +9,7 @@ MUL0297.json,fact_drift_review,fact_drift_review_unrecorded,claude,2026-10-01,pr
 MUL0297.json,claude_session,session_output_unverified,claude,2026-11-05,pre_freeze,inspected-v1
 MUL0306.json,claude_session,session_output_unverified,claude,2026-11-05,pre_freeze,inspected-v1
 MUL0332.json,claude_session,session_output_unverified,claude,2026-11-05,pre_freeze,inspected-v1
+MUL0346.json,manual,viewed_text,claude,2026-12-09,post_scoring,inspected-v1
 MUL0369.json,manual,error_audit,A1,2026-11-23,post_scoring,inspected-v1
 MUL0374.json,claude_session,session_output_unverified,claude,2026-11-05,pre_freeze,inspected-v1
 MUL0409.json,fact_drift_review,fact_drift_review_unrecorded,claude,2026-10-01,pre_freeze,inspected-v1
@@ -31,6 +32,7 @@ MUL0810.json,claude_session,session_output_unverified,claude,2026-10-19,pre_free
 MUL0818.json,levels_round3,calibration_labels,A1,2026-09-26,pre_freeze,inspected-v1
 MUL0818.json,claude_session,session_output_unverified,claude,2026-10-19,pre_freeze,inspected-v1
 MUL0822.json,manual,error_audit,A1,2026-11-23,post_scoring,inspected-v1
+MUL0937.json,manual,viewed_text,claude,2026-12-09,post_scoring,inspected-v1
 MUL0992.json,manual,error_audit,A1,2026-11-23,post_scoring,inspected-v1
 MUL1137.json,manual,error_audit,A1,2026-11-23,post_scoring,inspected-v1
 MUL1159.json,manual,error_audit,A1,2026-11-23,post_scoring,inspected-v1
@@ -45,6 +47,7 @@ MUL1661.json,manual,error_audit,A1,2026-11-23,post_scoring,inspected-v1
 MUL1678.json,fact_drift_review,fact_drift_review_unrecorded,claude,2026-10-01,pre_freeze,inspected-v1
 MUL1678.json,claude_session,session_output_unverified,claude,2026-11-05,pre_freeze,inspected-v1
 MUL1695.json,manual,error_audit,A1,2026-11-23,post_scoring,inspected-v1
+MUL1712.json,manual,viewed_text,claude,2026-12-09,post_scoring,inspected-v1
 MUL1799.json,claude_session,session_output_unverified,claude,2026-11-05,pre_freeze,inspected-v1
 MUL1844.json,manual,error_audit,A1,2026-11-23,post_scoring,inspected-v1
 MUL1870.json,obsolete_round3_sheet,sealed_labels,claude,2026-10-01,pre_freeze,inspected-v1
@@ -146,6 +149,7 @@ SNG01542.json,claude_session,session_output_unverified,claude,2026-10-19,pre_fre
 SNG01755.json,manual,error_audit,A1,2026-11-23,post_scoring,inspected-v1
 SNG01775.json,manual,error_audit,A1,2026-11-23,post_scoring,inspected-v1
 SNG0256.json,fact_drift_review,fact_drift_review_unrecorded,claude,2026-10-01,pre_freeze,inspected-v1
+SNG0412.json,manual,viewed_text,claude,2026-12-09,post_scoring,inspected-v1
 SNG0433.json,obsolete_round3_sheet,sealed_labels,claude,2026-10-01,pre_freeze,inspected-v1
 SNG0471.json,manual,error_audit,A1,2026-11-23,post_scoring,inspected-v1
 SNG0477.json,manual,error_audit,A1,2026-11-23,post_scoring,inspected-v1
@@ -155,3 +159,4 @@ SNG0613.json,claude_session,session_output_unverified,claude,2026-10-19,pre_free
 SNG0659.json,manual,error_audit,A1,2026-11-23,post_scoring,inspected-v1
 SNG0678.json,manual,error_audit,A1,2026-11-23,post_scoring,inspected-v1
 SNG0781.json,manual,error_audit,A1,2026-11-23,post_scoring,inspected-v1
+SNG0964.json,manual,viewed_text,claude,2026-12-09,post_scoring,inspected-v1

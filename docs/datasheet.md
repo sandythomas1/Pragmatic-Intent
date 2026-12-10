@@ -230,9 +230,14 @@ reported by level.
 
 ## 8. Distribution and licensing
 
-- **No source text is in git.** `data/raw/`, `data/interim/` and `outputs/` are git-ignored.
-  DIRECT states no license, so all rights are reserved by default, and any record that combines
-  MultiWOZ context with DIRECT text inherits that restriction (`docs/data_sources.md`).
+- **No source text is in git, with one disclosed exception.** `data/raw/`, `data/interim/` and
+  `outputs/` are git-ignored. DIRECT states no license, so all rights are reserved by default, and
+  any record that combines MultiWOZ context with DIRECT text inherits that restriction
+  (`docs/data_sources.md`). The exception is the class presentation
+  (`docs/presentation/Pragmatic_Intent_Final.pptx`): slides 4 and 5 and their speaker notes quote
+  two DIRECT test turns (dialogues MUL0346 and MUL1712, one user sentence each with the system turn
+  before it) as short illustrative excerpts. Both dialogues are registered as inspected
+  (`post_scoring`). No other DIRECT text is committed; slide 2's hotel sentences are invented.
 - **What is committed** is text-free. It holds IDs, hashes, counts and labels that the study made:
   the manifests in `data/manifests/`, the annotation and registry CSVs in `data/annotations/`, the
   aggregate tables in `results/`, and the error-audit codes in `results/error_audit/codes.csv`.

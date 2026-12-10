@@ -85,6 +85,11 @@ The test grid, the test analysis and the error audit are done, and the paper is 
 - Demo: `python -m src.demo` walks seeded test examples through the router and interpreter under
   each context condition (`--html` for a page). It reads saved predictions, so it needs no GPU.
   `python -m src.demo.app` is the interactive version, with a live Qwen tab (see Quick start).
+- [Final presentation slides](docs/presentation/Pragmatic_Intent_Final.pptx) for the CSCI 4220 final
+  project, with speaker notes.
+- Demo video: [`scripts/demo_video/`](scripts/demo_video/) records the interactive app (a random test
+  draw, then made-up inputs on the live tab) and builds the MP4 with title and end cards; each
+  script's header lists what it needs.
 
 The status notes below are historical, from before the freeze.
 
